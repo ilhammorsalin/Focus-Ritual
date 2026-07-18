@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F0E">
+<meta name="description" content="A sequential deep work protocol system for cognitive output.">
+<title>Protocol // Deep Work Ritual</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2334D399'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F0E;
+    --bg-2: #111817;
+    --surface: #161B1A;
+    --border: #242B29;
+    --border-bright: #303A37;
+    --green: #34D399;
+    --green-2: #10B981;
+    --green-3: #059669;
+    --green-dim: #1C3A30;
+    --green-glow: rgba(52, 211, 153, 0.15);
+    --accent: var(--green);
+    --accent-2: var(--green-2);
+    --accent-3: var(--green-3);
+    --accent-dim: var(--green-dim);
+    --accent-glow: var(--green-glow);
+    --text: #E6EFEB;
+    --text-dim: #94A3A0;
+    --text-faint: #5C6864;
+    --red: #F87171;
+  }
+  body.theme-edge {
+    --bg: #0F0A0B;
+    --bg-2: #171012;
+    --surface: #1C1416;
+    --border: #2A1D20;
+    --border-bright: #382328;
+    --green: #F87171;
+    --green-2: #EF4444;
+    --green-3: #DC2626;
+    --green-dim: #3A1D22;
+    --green-glow: rgba(248, 113, 113, 0.15);
+    --accent: var(--green);
+    --accent-2: var(--green-2);
+    --accent-3: var(--green-3);
+    --accent-dim: var(--green-dim);
+    --accent-glow: var(--green-glow);
+    --text: #F5ECEC;
+    --text-dim: #A89094;
+    --text-faint: #6A5A5C;
+    --red: #F87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.4s, color 0.4s;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    transition: opacity 0.4s;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, var(--accent-glow), transparent 70%);
+    transition: background 0.4s;
+  }
+  #app { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Landing */
+  .landing {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; width: 100%;
+  }
+  .landing-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.2em; color: var(--accent);
+    margin-bottom: 1.5rem; text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.75rem;
+    opacity: 0; animation: fadeIn 0.6s 0.1s forwards;
+    transition: color 0.4s;
+  }
+  .landing-eyebrow::before, .landing-eyebrow::after {
+    content: ''; width: 32px; height: 1px; background: var(--accent-dim);
+    transition: background 0.4s;
+  }
+  .landing-title {
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    font-weight: 700; letter-spacing: -0.03em; line-height: 1.05;
+    text-align: center; margin-bottom: 1.25rem;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .landing-title .accent {
+    color: var(--accent);
+    transition: color 0.4s;
+  }
+  .landing-subtitle {
+    font-size: 1.05rem; color: var(--text-dim);
+    text-align: center; max-width: 540px; margin-bottom: 3.5rem;
+    line-height: 1.6; opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+    transition: color 0.4s;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .mode-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    width: 100%; max-width: 820px;
+    opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+  }
+  @media (max-width: 640px) { .mode-grid { grid-template-columns: 1fr; } }
+
+  .mode-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.75rem; cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative; overflow: hidden;
+  }
+  .mode-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--accent);
+  }
+  .mode-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .mode-card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-faint); text-transform: uppercase;
+  }
+  .mode-card-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.1em; color: var(--accent);
+    padding: 0.25rem 0.6rem; background: var(--accent-glow);
+    border: 1px solid var(--accent-dim); border-radius: 4px; text-transform: uppercase;
+    font-weight: 500;
+  }
+  .mode-card-title {
+    font-size: 1.5rem; font-weight: 600; margin-bottom: 0.75rem;
+    letter-spacing: -0.01em; line-height: 1.2; color: var(--text);
+  }
+  .mode-card-desc {
+    font-size: 0.9rem; color: var(--text-dim);
+    line-height: 1.6; margin-bottom: 1.5rem;
+  }
+  .mode-card-warning {
+    font-size: 0.8rem; color: var(--red);
+    padding: 0.65rem 0.85rem; background: rgba(248, 113, 113, 0.05);
+    border-left: 2px solid var(--red);
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 1.5rem; line-height: 1.5;
+  }
+  .mode-card-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--text-faint); letter-spacing: 0.08em;
+    padding-top: 1.25rem; border-top: 1px solid var(--border);
+  }
+  .mode-card-arrow {
+    color: var(--accent); transition: transform 0.2s, color 0.4s;
+    display: flex; align-items: center; gap: 0.5rem; font-weight: 500;
+  }
+  .mode-card:hover .mode-card-arrow { transform: translateX(4px); }
+  .landing-status {
+    margin-top: 3rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-faint);
+    text-transform: uppercase; display: flex; align-items: center; gap: 0.75rem;
+    opacity: 0; animation: fadeIn 0.8s 0.8s forwards; text-align: center;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem; border-bottom: 1px solid var(--border);
+    background: rgba(11, 15, 14, 0.85);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 10; gap: 1rem;
+    transition: background 0.4s, border-color 0.4s;
+  }
+  body.theme-edge .header { background: rgba(15, 10, 11, 0.85); }
+  .header-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+  .header-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; letter-spacing: 0.1em; color: var(--text);
+    text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap;
+    font-weight: 500;
+  }
+  .header-divider { width: 1px; height: 16px; background: var(--border-bright); }
+  .header-mode { font-size: 0.85rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-mode .mode-name { color: var(--text); font-weight: 500; }
+  .mode-toggle {
+    display: flex; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px;
+  }
+  .mode-toggle button {
+    background: transparent; border: none; color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.1em; padding: 0.4rem 0.8rem;
+    cursor: pointer; transition: all 0.2s; text-transform: uppercase; font-weight: 500; border-radius: 4px;
+  }
+  .mode-toggle button.active { background: var(--accent); color: var(--bg); font-weight: 600; }
+  .mode-toggle button:not(.active):hover { color: var(--text); }
+  .header-right { display: flex; align-items: center; gap: 1rem; }
+  .step-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; color: var(--text-dim); letter-spacing: 0.05em; white-space: nowrap;
+  }
+  .step-counter .current { color: var(--accent); font-weight: 600; font-size: 0.95rem; }
+
+  /* Progress */
+  .progress-bar { height: 2px; background: var(--border); position: relative; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+  }
+  .progress-fill::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 40px; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4));
+    animation: progressGlow 2s ease-in-out infinite;
+  }
+  @keyframes progressGlow { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .warning-banner {
+    background: rgba(248, 113, 113, 0.05); border-bottom: 1px solid rgba(248, 113, 113, 0.2);
+    padding: 0.6rem 1.5rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--red); letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 0.75rem; justify-content: center; text-align: center;
+  }
+  .warning-banner::before { content: '[!]'; color: var(--red); font-weight: 700; }
+
+  /* Main */
+  .main {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 3rem 1.5rem; max-width: 820px; margin: 0 auto; width: 100%;
+  }
+  .step-card { width: 100%; animation: stepEnter 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes stepEnter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .step-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .step-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; letter-spacing: 0.1em; color: var(--accent);
+    padding: 0.4rem 0.75rem; background: var(--accent-glow);
+    border: 1px solid var(--accent-dim); border-radius: 4px; font-weight: 500;
+  }
+  .step-phase {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--text-faint); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .step-title {
+    font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 600;
+    letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 2.5rem; color: var(--text);
+  }
+  .step-section { margin-bottom: 2.5rem; }
+  .step-section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-faint);
+    text-transform: uppercase; margin-bottom: 1rem; font-weight: 500;
+  }
+  .mechanism-text { font-size: 1rem; line-height: 1.7; color: var(--text-dim); }
+
+  .action-list { display: flex; flex-direction: column; gap: 0; }
+  .action-item {
+    display: grid; grid-template-columns: 120px 1fr; gap: 1.5rem;
+    align-items: baseline; padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .action-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .action-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.1em; color: var(--accent);
+    text-transform: uppercase; font-weight: 500;
+  }
+  .action-text { color: var(--text); line-height: 1.6; font-size: 0.95rem; }
+  @media (max-width: 540px) {
+    .action-item { grid-template-columns: 1fr; gap: 0.5rem; padding: 1rem 0; }
+  }
+
+  /* Timer */
+  .timer-container {
+    display: flex; flex-direction: column; align-items: center;
+    margin: 2.5rem 0 0; padding: 2.5rem 2rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; position: relative; overflow: hidden;
+  }
+  .timer-top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; margin-bottom: 2rem; gap: 0.75rem;
+  }
+  .timer-top-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-faint);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 0.5rem; font-weight: 500;
+  }
+  .timer-top-actions { display: flex; gap: 0.4rem; }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--border-bright);
+    color: var(--text-dim); cursor: pointer;
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+  .icon-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .timer-ring { position: relative; width: 180px; height: 180px; margin-bottom: 2rem; }
+  @media (max-width: 480px) { .timer-ring { width: 160px; height: 160px; } }
+  .timer-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .timer-ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+  .timer-ring-progress {
+    fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s linear;
+    filter: drop-shadow(0 0 8px var(--accent-glow));
+  }
+  .timer-display {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .timer-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.5rem; font-weight: 300; color: var(--text);
+    letter-spacing: 0.02em; line-height: 1;
+  }
+  @media (max-width: 480px) { .timer-time { font-size: 2rem; } }
+  .timer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.2em; color: var(--text-faint);
+    text-transform: uppercase; margin-top: 0.5rem;
+  }
+  .timer-controls { display: flex; gap: 0.75rem; }
+
+  /* Soundtrack selector */
+  .soundtrack-selector {
+    margin-top: 2rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+  .soundtrack-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-faint);
+    text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 500;
+  }
+  .soundtrack-options {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;
+  }
+  @media (max-width: 480px) { .soundtrack-options { grid-template-columns: repeat(2, 1fr); } }
+  .soundtrack-btn {
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text-dim); cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 0.6rem 0.5rem; border-radius: 6px;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .soundtrack-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .soundtrack-btn.active {
+    background: var(--accent); color: var(--bg);
+    border-color: var(--accent); font-weight: 600;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    padding: 0.65rem 1.25rem; border: 1px solid var(--border-bright);
+    background: var(--bg-2); color: var(--text); cursor: pointer;
+    transition: all 0.2s; border-radius: 6px; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--text-dim); background: var(--surface); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent); color: #080C0B;
+    border-color: var(--accent); font-weight: 600;
+  }
+  body.theme-edge .btn-primary { color: #100B0C; }
+  .btn-primary:hover {
+    background: var(--accent-2); color: #080C0B;
+    border-color: var(--accent-2);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+  /* Footer */
+  .footer {
+    padding: 1.25rem 1.5rem; border-top: 1px solid var(--border);
+    background: rgba(11, 15, 14, 0.85);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  body.theme-edge .footer { background: rgba(15, 10, 11, 0.85); }
+  .footer-left, .footer-right { display: flex; align-items: center; gap: 0.6rem; }
+  .step-dots { display: flex; gap: 0.5rem; align-items: center; }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border-bright); transition: all 0.3s;
+  }
+  .step-dot.completed { background: var(--accent); }
+  .step-dot.active { background: var(--accent); transform: scale(1.4); }
+
+  /* Focus mode */
+  .focus-mode {
+    position: fixed; inset: 0; background: #000; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    animation: focusEnter 0.5s ease-out;
+  }
+  @keyframes focusEnter { from { opacity: 0; } to { opacity: 1; } }
+  .focus-dot {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 30px var(--accent), 0 0 60px var(--accent-glow);
+    animation: focusPulse 3s ease-in-out infinite;
+  }
+  @keyframes focusPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+  }
+  .focus-timer {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; color: var(--text-dim);
+    font-size: 0.85rem; letter-spacing: 0.2em;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .focus-timer-time { color: var(--accent); font-size: 1.75rem; font-weight: 300; }
+  .focus-exit {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-family: 'JetBrains Mono', monospace; color: var(--text-faint);
+    font-size: 0.75rem; letter-spacing: 0.15em; cursor: pointer;
+    transition: color 0.2s; text-transform: uppercase; padding: 0.5rem;
+  }
+  .focus-exit:hover { color: var(--text); }
+  .focus-instruction {
+    position: absolute; top: 1.5rem; left: 1.5rem;
+    font-family: 'JetBrains Mono', monospace; color: var(--text-faint);
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.5rem;
+  }
+
+  /* Maximized timer overlay */
+  .timer-maximized {
+    position: fixed; inset: 0; z-index: 90;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    animation: maxEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+  body.theme-edge .timer-maximized { background: #0F0A0B; }
+  .timer-maximized .bg-grid, .timer-maximized .bg-glow {
+    z-index: 0; opacity: 0.5;
+  }
+  @keyframes maxEnter { from { opacity: 0; } to { opacity: 1; } }
+  .max-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.5rem 2rem; border-bottom: 1px solid var(--border);
+    z-index: 2; gap: 1rem; flex-wrap: wrap;
+  }
+  .max-header-left {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; letter-spacing: 0.1em; color: var(--text);
+    text-transform: uppercase; font-weight: 500;
+  }
+  .max-phase {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .max-body {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem; position: relative; z-index: 2;
+    min-height: 0;
+    transition: transform 0.2s ease-out;
+  }
+  .max-timer-ring {
+    position: relative;
+    width: min(58vmin, 460px);
+    height: min(58vmin, 460px);
+    margin-bottom: 2.5rem;
+  }
+  .max-timer-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .max-timer-display {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .max-timer-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(2.5rem, 8vmin, 4.5rem);
+    font-weight: 300; color: var(--text);
+    letter-spacing: 0.02em; line-height: 1;
+  }
+  .max-timer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; letter-spacing: 0.2em; color: var(--text-dim);
+    text-transform: uppercase; margin-top: 0.75rem;
+  }
+  .max-timer-phase {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; letter-spacing: 0.2em; color: var(--accent);
+    text-transform: uppercase; margin-top: 0.4rem; font-weight: 500;
+  }
+  .max-controls {
+    display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;
+  }
+  .max-controls .btn {
+    padding: 0.85rem 1.5rem; font-size: 0.95rem;
+  }
+  .max-soundtrack {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    justify-content: center; max-width: 90vw;
+    padding: 1rem 1.25rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px;
+    z-index: 5;
+  }
+  .max-soundtrack-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; color: var(--text-dim);
+    text-transform: uppercase; font-weight: 500;
+  }
+  .max-soundtrack-options {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .max-soundtrack-options .soundtrack-btn {
+    padding: 0.5rem 0.75rem; font-size: 0.65rem;
+  }
+
+  /* Maximized Timer Small Viewport */
+  @media (max-width: 640px), (max-height: 480px) {
+    .timer-maximized .max-header {
+      position: absolute; top: 0; left: 0; right: 0;
+      background: transparent; border-bottom: none;
+      justify-content: flex-end; padding: 1rem; z-index: 5;
+    }
+    .timer-maximized .max-header-left,
+    .timer-maximized .max-soundtrack,
+    .timer-maximized .max-controls,
+    .timer-maximized .max-timer-label,
+    .timer-maximized .max-timer-phase {
+      display: none;
+    }
+    .timer-maximized .max-body { padding: 1rem; }
+    .timer-maximized .max-timer-ring {
+      width: 85vmin; height: 85vmin; margin-bottom: 0;
+    }
+    .timer-maximized .max-timer-time {
+      font-size: clamp(1.5rem, 10vmin, 3.5rem);
+    }
+  }
+
+  /* Completion */
+  .completion {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.5rem; text-align: center;
+  }
+  .completion-icon {
+    width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 2rem;
+    animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+  }
+  .completion-icon::before {
+    content: ''; position: absolute; inset: -6px;
+    border: 1px solid var(--accent-dim); border-radius: 50%;
+    animation: ringPulse 2s ease-out infinite;
+  }
+  @keyframes ringPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+  @keyframes scaleIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .completion-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.2em; color: var(--accent);
+    margin-bottom: 1rem; text-transform: uppercase; font-weight: 500;
+  }
+  .completion-title {
+    font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 600;
+    letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.2;
+  }
+  .completion-text {
+    color: var(--text-dim); max-width: 480px; line-height: 1.7;
+    margin-bottom: 2.5rem; font-size: 1rem;
+  }
+  .completion-actions {
+    display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    display: inline-block; animation: pulseDot 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .timer-container.complete .timer-time {
+    color: var(--accent);
+  }
+  .timer-container.complete .timer-ring-progress {
+    stroke: var(--accent); filter: drop-shadow(0 0 12px var(--accent));
+  }
+
+  .keyboard-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--text-faint);
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .keyboard-hint kbd {
+    display: inline-block; padding: 0.15rem 0.4rem;
+    background: var(--bg-2); border: 1px solid var(--border-bright);
+    border-radius: 4px; font-size: 0.65rem; color: var(--text-dim); margin: 0 0.15rem;
+  }
+
+  /* Equalizer animation */
+  .eq-bars {
+    display: inline-flex; gap: 2px; align-items: flex-end; height: 12px;
+  }
+  .eq-bars span {
+    display: block; width: 2px; background: currentColor;
+    animation: eqBounce 0.8s ease-in-out infinite;
+  }
+  .eq-bars span:nth-child(1) { animation-delay: 0s; height: 60%; }
+  .eq-bars span:nth-child(2) { animation-delay: 0.15s; height: 90%; }
+  .eq-bars span:nth-child(3) { animation-delay: 0.3s; height: 50%; }
+  .eq-bars span:nth-child(4) { animation-delay: 0.45s; height: 75%; }
+  @keyframes eqBounce {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-dim); }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  @media (max-width: 640px) {
+    .header { padding: 0.875rem 1rem; gap: 0.5rem; }
+    .header-mode, .header-divider { display: none; }
+    .main { padding: 2rem 1rem; }
+    .footer { padding: 1rem; }
+    .step-time { font-size: 0.75rem; }
+    .step-phase { display: none; }
+    .mode-toggle button { padding: 0.35rem 0.55rem; font-size: 0.65rem; }
+    .step-counter { font-size: 0.8rem; }
+    .step-counter .current { font-size: 0.85rem; }
+    .footer-left, .footer-right { flex: 1; }
+    .footer-right { justify-content: flex-end; }
+    .footer .btn { padding: 0.6rem 0.9rem; font-size: 0.85rem; }
+    .keyboard-hint { display: none; }
+    .landing { padding: 1.5rem 1rem; }
+    .warning-banner { padding: 0.5rem 1rem; font-size: 0.7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body class="theme-deep">
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div id="app"></div>
+<script>
+  // Protocol data
+  const protocols = {
+    edge: {
+      name: "Maximum Edge",
+      shortName: "EDGE",
+      description: "Peak neurochemical arousal protocol. Optimizes purely for cognitive output. Ignores comfort, sustainability, and friction.",
+      warning: "Do not run daily. Will downregulate dopamine receptors and fry your CNS if used repeatedly.",
+      steps: [
+        {
+          time: "T-45:00", phase: "PRECURSOR",
+          title: "The Precursor Stack & Fasting",
+          mechanism: "You must operate in a fasted state. Fasting triggers the release of orexin — a neuropeptide that drives primal, survival-level alertness and prevents lethargy. The stack provides raw materials for acetylcholine and dopamine synthesis.",
+          actions: [
+            { label: "Stack", text: "100mg Caffeine · 200mg L-Theanine · 300mg Alpha-GPC · 500mg L-Tyrosine" },
+            { label: "Vehicle", text: "16oz water + ½ tsp sea salt" },
+            { label: "State", text: "Fasted since waking — water and salt only" }
+          ],
+          timer: null
+        },
+        {
+          time: "T-30:00", phase: "THERMAL",
+          title: "The Thermal Shock",
+          mechanism: "A 3-minute full-body submersion in ice water forces a massive, sustained 250% increase in baseline dopamine and a 530% spike in noradrenaline. This replaces motivation with sheer neurochemical drive.",
+          actions: [
+            { label: "Submersion", text: "Full body up to neck in water below 50°F / 10°C" },
+            { label: "Duration", text: "3 minutes — do not exceed" },
+            { label: "Breathing", text: "Control the panic reflex with slow, nasal exhales" }
+          ],
+          timer: 180
+        },
+        {
+          time: "T-25:00", phase: "OXYGENATE",
+          title: "Rewarm & Super-Oxygenate",
+          mechanism: "Letting your body shiver naturally rewarm prolongs the metabolic and neurochemical spike. Hyper-oxygenation aggressively spikes epinephrine just as the Alpha-GPC and Caffeine cross the blood-brain barrier.",
+          actions: [
+            { label: "Rewarm", text: "Step out of the cold. Allow natural shivering." },
+            { label: "Light", text: "Stand under a 10,000-lux SAD lamp or direct sunlight" },
+            { label: "Breathing", text: "3 rounds of 30 deep rapid breaths, followed by an exhale hold" }
+          ],
+          timer: null
+        },
+        {
+          time: "T-05:00", phase: "ANCHOR",
+          title: "The Olfactory Anchor & Target",
+          mechanism: "The olfactory bulb has a direct neural link to the amygdala and hippocampus. Smelling the exact same scent only during extreme deep work creates a powerful classical conditioning loop for state-dependent memory.",
+          actions: [
+            { label: "Scent", text: "Dab peppermint or rosemary essential oil under your nose" },
+            { label: "Target", text: "Write your single, highly specific implementation intention on a physical note" }
+          ],
+          timer: null
+        },
+        {
+          time: "T-01:00", phase: "VISUAL LOCK",
+          title: "The Visual Lock",
+          mechanism: "Cognitive focus directly follows visual focus. Narrowing your visual aperture activates the locus coeruleus, the brain's arousal and attention center.",
+          actions: [
+            { label: "Target", text: "Stare intensely at a single dot on your monitor or wall" },
+            { label: "Duration", text: "Exactly 60 seconds — do not break your gaze" },
+            { label: "After", text: "Start your 90-minute timer immediately" }
+          ],
+          timer: 60,
+          focusMode: true
+        },
+        {
+          time: "T+90:00", phase: "EXECUTION",
+          title: "The 90-Minute Execution Block",
+          mechanism: "Your chemically primed working memory is now deployed. Continuous 40Hz binaural beats maintain arousal while you tackle the most demanding intellectual hurdles. Do not break visual focus from the screen.",
+          actions: [
+            { label: "Audio", text: "Noise-canceling headphones with 40Hz binaural beats" },
+            { label: "Delegate", text: "Hand off boilerplate code, Docker setup, and basic scripting to AI" },
+            { label: "Focus", text: "Deploy working memory on the most demanding architecture, math, or debugging" },
+            { label: "Rule", text: "Do not break visual focus from the screen" }
+          ],
+          timer: 5400,
+          defaultSound: 'binaural'
+        },
+        {
+          time: "RECOVER", phase: "DECOMPRESS",
+          title: "The Decompression Protocol",
+          mechanism: "Your sympathetic nervous system has been redlining for 90 minutes. You must manually force parasympathetic recovery, or you will experience a severe crash.",
+          actions: [
+            { label: "Step 1", text: "20-minute NSDR protocol in total darkness" },
+            { label: "Step 2", text: "10 minutes of Optic Flow — walk outside, wide peripheral gaze, no screens" },
+            { label: "Step 3", text: "Break fast with high-protein, high-fat meal. Strictly avoid simple carbohydrates." }
+          ],
+          timer: null
+        }
+      ]
+    },
+    deep: {
+      name: "Deep Work",
+      shortName: "DEEP",
+      description: "A sustainable protocol for focused, high-quality cognitive work. Balances intensity with recovery for repeatable daily use.",
+      warning: null,
+      steps: [
+        {
+          time: "PREP", phase: "RITUAL",
+          title: "Pre-Work Ritual",
+          mechanism: "Fuel, light, breath, and intention align neurochemistry and create a clear boundary between rest and deep work. This primes arousal without chemical overload.",
+          actions: [
+            { label: "Fuel", text: "Consume caffeine and salt water to prime neurochemistry" },
+            { label: "Move", text: "Exercise lightly under bright light to circulate blood and trigger arousal" },
+            { label: "Breathe", text: "Perform rapid super-oxygenation breathing to spike immediate alertness" },
+            { label: "Target", text: "Write down one single, highly specific task intention for the session" },
+            { label: "Lock", text: "Stare at a single focal point for 60 seconds, then start your timer" }
+          ],
+          timer: 60,
+          focusMode: true
+        },
+        {
+          time: "EXECUTE", phase: "DEEP WORK",
+          title: "Deep Work Session",
+          mechanism: "Initial agitation gives way to flow. Pushing through friction with low-stakes micro-tasks unlocks access to high-bandwidth problem solving without premature exhaustion.",
+          actions: [
+            { label: "Friction", text: "Push through the initial agitation phase using simple, low-friction micro-tasks" },
+            { label: "Flow", text: "Execute your most complex, high-bandwidth architecture or coding problems completely undistracted" },
+            { label: "Taper", text: "Stop slightly before complete exhaustion and leave a specific breadcrumb note for your next session" }
+          ],
+          timer: 5400,
+          defaultSound: 'binaural'
+        },
+        {
+          time: "RESET", phase: "RECOVERY",
+          title: "Relaxation Break",
+          mechanism: "Wide vision and information fasting allow neural memory consolidation and parasympathetic recovery. Blocking new input lets the brain process and store the work just completed.",
+          actions: [
+            { label: "Detach", text: "Step away from all screens entirely and switch your eyes to wide panoramic vision" },
+            { label: "Decompress", text: "Engage in NSDR, outdoor walking (optic flow), or a mindless physical chore" },
+            { label: "Reset", text: "Block all new incoming information — no podcasts or scrolling — to allow neural memory consolidation" }
+          ],
+          timer: null
+        }
+      ]
+    }
+  };
+
+  const soundtracks = [
+    { id: 'none', label: 'NONE' },
+    { id: 'binaural', label: '40HZ BINAURAL' },
+    { id: 'whitenoise', label: 'WHITE NOISE' },
+    { id: 'brownnoise', label: 'BROWN NOISE' }
+  ];
+
+  let state = {
+    screen: 'landing',
+    mode: 'deep',
+    currentStep: 0,
+    completedSteps: new Set(),
+    timer: {
+      running: false, remaining: 0, total: 0,
+      startTime: null, startRemaining: 0,
+      interval: null, completed: false
+    },
+    focusMode: false,
+    timerMaximized: false,
+    audio: {
+      ctx: null,
+      current: 'none',
+      nodes: [],
+      masterGain: null
+    }
+  };
+
+  const app = document.getElementById('app');
+
+  function formatTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function playBeep() {
+    try {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.connect(gain1); gain1.connect(ctx.destination);
+      osc1.type = 'sine'; osc1.frequency.setValueAtTime(880, now);
+      gain1.gain.setValueAtTime(0, now);
+      gain1.gain.linearRampToValueAtTime(0.2, now + 0.02);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc1.start(now); osc1.stop(now + 0.4);
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.connect(gain2); gain2.connect(ctx.destination);
+      osc2.type = 'sine'; osc2.frequency.setValueAtTime(1320, now + 0.15);
+      gain2.gain.setValueAtTime(0, now + 0.15);
+      gain2.gain.linearRampToValueAtTime(0.15, now + 0.17);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc2.start(now + 0.15); osc2.stop(now + 0.5);
+    } catch(e) {}
+  }
+
+  function getAudioContext() {
+    if (!state.audio.ctx) {
+      try {
+        state.audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        state.audio.masterGain = state.audio.ctx.createGain();
+        state.audio.masterGain.gain.value = 0.3;
+        state.audio.masterGain.connect(state.audio.ctx.destination);
+      } catch(e) { return null; }
+    }
+    if (state.audio.ctx && state.audio.ctx.state === 'suspended') {
+      state.audio.ctx.resume();
+    }
+    return state.audio.ctx;
+  }
+
+  function stopAudio() {
+    state.audio.nodes.forEach(n => {
+      try {
+        if (n.stop) n.stop();
+        if (n.disconnect) n.disconnect();
+      } catch(e) {}
+    });
+    state.audio.nodes = [];
+  }
+
+  function setSoundtrack(id) {
+    state.audio.current = id;
+    stopAudio();
+    if (id === 'none') {
+      updateSoundtrackUI();
+      return;
+    }
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    if (id === 'binaural') {
+      const merger = ctx.createChannelMerger(2);
+      const gain = ctx.createGain();
+      gain.gain.value = 0.25;
+      const oscL = ctx.createOscillator();
+      const oscR = ctx.createOscillator();
+      const gainL = ctx.createGain();
+      const gainR = ctx.createGain();
+      gainL.gain.value = 0.5; gainR.gain.value = 0.5;
+      oscL.frequency.value = 200; oscR.frequency.value = 240;
+      oscL.type = 'sine'; oscR.type = 'sine';
+      oscL.connect(gainL); gainL.connect(merger, 0, 0);
+      oscR.connect(gainR); gainR.connect(merger, 0, 1);
+      merger.connect(gain); gain.connect(state.audio.masterGain);
+      oscL.start(); oscR.start();
+      state.audio.nodes.push(oscL, oscR, gain, gainL, gainR, merger);
+    } else if (id === 'whitenoise') {
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 6000;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.15;
+      source.connect(filter); filter.connect(gain); gain.connect(state.audio.masterGain);
+      source.start();
+      state.audio.nodes.push(source, filter, gain);
+    } else if (id === 'brownnoise') {
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.5;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1200;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.25;
+      source.connect(filter); filter.connect(gain); gain.connect(state.audio.masterGain);
+      source.start();
+      state.audio.nodes.push(source, filter, gain);
+    }
+    updateSoundtrackUI();
+  }
+
+  function updateSoundtrackUI() {
+    document.querySelectorAll('.soundtrack-btn').forEach(btn => {
+      const id = btn.getAttribute('data-sound');
+      if (id === state.audio.current) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+
+  function render() {
+    document.body.classList.toggle('theme-edge', state.mode === 'edge');
+    document.body.classList.toggle('theme-deep', state.mode === 'deep');
+
+    if (state.focusMode) { renderFocusMode(); return; }
+    if (state.timerMaximized) { renderMaximizedTimer(); return; }
+    if (state.screen === 'landing') renderLanding();
+    else if (state.screen === 'protocol') renderProtocol();
+    else if (state.screen === 'complete') renderComplete();
+  }
+
+  function renderLanding() {
+    app.innerHTML = `
+      <div class="landing">
+        <div class="landing-eyebrow">
+          <span class="pulse-dot"></span>
+          PROTOCOL ENGINE v1.0
+        </div>
+        <h1 class="landing-title">
+          Deep Work<br><span class="accent">Ritual</span>
+        </h1>
+        <p class="landing-subtitle">
+          A sequential protocol system for cognitive output. Select your intensity. Each step must be completed before advancing. There is no skipping.
+        </p>
+        <div class="mode-grid">
+          <div class="mode-card edge" onclick="selectMode('edge')">
+            <div class="mode-card-header">
+              <div class="mode-card-label">Protocol 01</div>
+              <div class="mode-card-badge">7 STEPS</div>
+            </div>
+            <div class="mode-card-title">Maximum Edge</div>
+            <div class="mode-card-desc">
+              Peak neurochemical arousal protocol. Optimizes purely for cognitive output. Ignores comfort, sustainability, and friction.
+            </div>
+            <div class="mode-card-warning">
+              Do not run daily. Will downregulate dopamine receptors and fry your CNS if used repeatedly.
+            </div>
+            <div class="mode-card-meta">
+              <span>~3 HR · CRITICAL WORK ONLY</span>
+              <span class="mode-card-arrow">ENTER <span>→</span></span>
+            </div>
+          </div>
+          <div class="mode-card deep" onclick="selectMode('deep')">
+            <div class="mode-card-header">
+              <div class="mode-card-label">Protocol 02</div>
+              <div class="mode-card-badge">3 STEPS</div>
+            </div>
+            <div class="mode-card-title">Deep Work</div>
+            <div class="mode-card-desc">
+              Sustainable focused work protocol. Balances intensity with recovery. Designed for repeatable daily use.
+            </div>
+            <div class="mode-card-meta">
+              <span>FLEXIBLE · DAILY USE</span>
+              <span class="mode-card-arrow">ENTER <span>→</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="landing-status">
+          <span class="pulse-dot"></span>
+          SYSTEM READY · 2 PROTOCOLS · SOUNDTRACKS ENABLED · KEYBOARD NAVIGATION
+        </div>
+      </div>
+    `;
+  }
+
+  function selectMode(mode) {
+    state.mode = mode;
+    state.currentStep = 0;
+    state.completedSteps.clear();
+    resetTimerState();
+    stopAudio();
+    state.audio.current = 'none';
+    state.screen = 'protocol';
+    render();
+  }
+
+  function resetTimerState() {
+    if (state.timer.interval) clearInterval(state.timer.interval);
+    state.timer = {
+      running: false, remaining: 0, total: 0,
+      startTime: null, startRemaining: 0,
+      interval: null, completed: false
+    };
+  }
+
+  function renderProtocol() {
+    const protocol = protocols[state.mode];
+    const step = protocol.steps[state.currentStep];
+    const isLast = state.currentStep === protocol.steps.length - 1;
+    const progress = (state.currentStep / protocol.steps.length) * 100;
+
+    let timerHTML = '';
+    if (step.timer !== null) {
+      const displayTime = state.timer.completed ? 0 : (state.timer.running || state.timer.remaining > 0 ? state.timer.remaining : step.timer);
+      const soundHTML = soundtracks.map(s => `
+        <button class="soundtrack-btn ${s.id === state.audio.current ? 'active' : ''}"
+                data-sound="${s.id}"
+                onclick="setSoundtrack('${s.id}')">${s.label}</button>
+      `).join('');
+
+      timerHTML = `
+        <div class="timer-container ${state.timer.completed ? 'complete' : ''}" id="timer-container">
+          <div class="timer-top-bar">
+            <div class="timer-top-label">
+              ${state.audio.current !== 'none' && state.timer.running ? '<span class="eq-bars"><span></span><span></span><span></span><span></span></span>' : '<span class="pulse-dot"></span>'}
+              ${state.timer.running ? 'TIMER ACTIVE' : (state.timer.completed ? 'TIMER COMPLETE' : 'TIMER STANDBY')}
+            </div>
+            <div class="timer-top-actions">
+              <button class="icon-btn ${state.timerMaximized ? 'active' : ''}" onclick="toggleMaximize()" title="Maximize timer" aria-label="Maximize timer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                  <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                  <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                  <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="timer-ring">
+            <svg viewBox="0 0 200 200">
+              <circle class="timer-ring-bg" cx="100" cy="100" r="92"></circle>
+              <circle class="timer-ring-progress" cx="100" cy="100" r="92"
+                stroke-dasharray="${2 * Math.PI * 92}"
+                stroke-dashoffset="0"
+                id="timer-progress"></circle>
+            </svg>
+            <div class="timer-display">
+              <div class="timer-time" id="timer-time">${formatTime(displayTime)}</div>
+              <div class="timer-label">${state.timer.completed ? 'COMPLETE' : step.phase}</div>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="btn" onclick="resetTimer()">RESET</button>
+            <button class="btn btn-primary" id="timer-btn" onclick="toggleTimer()" ${state.timer.completed ? 'disabled' : ''}>
+              ${state.timer.completed ? 'COMPLETE' : (step.focusMode ? 'BEGIN FOCUS' : (state.timer.running ? 'PAUSE' : 'START'))}
+            </button>
+          </div>
+          <div class="soundtrack-selector">
+            <div class="soundtrack-label">SOUNDTRACK</div>
+            <div class="soundtrack-options">${soundHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const actionsHTML = step.actions.map(a => `
+      <div class="action-item">
+        <div class="action-label">${a.label}</div>
+        <div class="action-text">${a.text}</div>
+      </div>
+    `).join('');
+
+    app.innerHTML = `
+      <header class="header">
+        <div class="header-left">
+          <div class="header-logo">
+            <span class="pulse-dot"></span>
+            PROTOCOL
+          </div>
+          <div class="header-divider"></div>
+          <div class="header-mode">Mode: <span class="mode-name">${protocol.name}</span></div>
+        </div>
+        <div class="header-right">
+          <div class="mode-toggle">
+            <button class="${state.mode === 'edge' ? 'active' : ''}" onclick="switchMode('edge')">EDGE</button>
+            <button class="${state.mode === 'deep' ? 'active' : ''}" onclick="switchMode('deep')">DEEP</button>
+          </div>
+          <div class="step-counter">
+            <span class="current">${String(state.currentStep + 1).padStart(2, '0')}</span>/${String(protocol.steps.length).padStart(2, '0')}
+          </div>
+        </div>
+      </header>
+      ${protocol.warning ? `<div class="warning-banner">${protocol.warning}</div>` : ''}
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: ${progress}%"></div>
+      </div>
+      <main class="main">
+        <div class="step-card">
+          <div class="step-header">
+            <div class="step-time">${step.time}</div>
+            <div class="step-phase">${step.phase}</div>
+          </div>
+          <h2 class="step-title">${step.title}</h2>
+          <div class="step-section">
+            <div class="step-section-label">MECHANISM</div>
+            <div class="mechanism-text">${step.mechanism}</div>
+          </div>
+          <div class="step-section">
+            <div class="step-section-label">ACTION</div>
+            <div class="action-list">${actionsHTML}</div>
+          </div>
+          ${timerHTML}
+        </div>
+      </main>
+      <footer class="footer">
+        <div class="footer-left">
+          <button class="btn" onclick="prevStep()" ${state.currentStep === 0 ? 'disabled' : ''}>← PREV</button>
+          <button class="btn" onclick="exitProtocol()">EXIT</button>
+        </div>
+        <div class="step-dots">
+          ${protocol.steps.map((_, i) => `
+            <div class="step-dot ${state.completedSteps.has(i) ? 'completed' : ''} ${i === state.currentStep ? 'active' : ''}"></div>
+          `).join('')}
+        </div>
+        <div class="footer-right">
+          <span class="keyboard-hint"><kbd>→</kbd> next</span>
+          <button class="btn btn-primary" onclick="nextStep()">
+            ${isLast ? 'COMPLETE PROTOCOL →' : 'CONTINUE →'}
+          </button>
+        </div>
+      </footer>
+    `;
+
+    if (step.timer !== null && !state.timer.completed) {
+      if (state.timer.remaining === 0) {
+        state.timer.remaining = step.timer;
+        state.timer.total = step.timer;
+      }
+      updateTimerDisplay();
+    }
+  }
+
+  function renderFocusMode() {
+    const step = protocols[state.mode].steps[state.currentStep];
+    app.innerHTML = `
+      <div class="focus-mode">
+        <div class="focus-instruction">VISUAL LOCK · DO NOT BREAK GAZE</div>
+        <div class="focus-exit" onclick="exitFocus()">EXIT [ESC]</div>
+        <div class="focus-dot"></div>
+        <div class="focus-timer">
+          <div class="focus-timer-time" id="focus-time">${formatTime(state.timer.remaining)}</div>
+          <div>${step.phase}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function updateFocusDisplay() {
+    const el = document.getElementById('focus-time');
+    if (el) el.textContent = formatTime(state.timer.remaining);
+  }
+
+  function exitFocus() {
+    if (state.timer.interval) clearInterval(state.timer.interval);
+    state.timer.running = false;
+    state.focusMode = false;
+    const step = protocols[state.mode].steps[state.currentStep];
+    state.timer.remaining = step.timer;
+    state.timer.completed = false;
+    render();
+  }
+
+  function toggleTimer() {
+    const step = protocols[state.mode].steps[state.currentStep];
+    if (step.focusMode && !state.timer.running && !state.timer.completed) {
+      enterFocusMode();
+      return;
+    }
+    if (state.timer.running) pauseTimer();
+    else if (!state.timer.completed) startTimer();
+  }
+
+  function enterFocusMode() {
+    state.focusMode = true;
+    state.timer.running = true;
+    state.timer.remaining = protocols[state.mode].steps[state.currentStep].timer;
+    state.timer.total = state.timer.remaining;
+    state.timer.startTime = Date.now();
+    state.timer.startRemaining = state.timer.remaining;
+    renderFocusMode();
+    state.timer.interval = setInterval(() => {
+      const elapsed = (Date.now() - state.timer.startTime) / 1000;
+      state.timer.remaining = Math.max(0, state.timer.startRemaining - Math.floor(elapsed));
+      updateFocusDisplay();
+      if (state.timer.remaining <= 0) {
+        clearInterval(state.timer.interval);
+        state.timer.running = false;
+        state.timer.completed = true;
+        state.focusMode = false;
+        playBeep();
+        setTimeout(() => { render(); }, 900);
+      }
+    }, 250);
+  }
+
+  function startTimer() {
+    state.timer.running = true;
+    state.timer.startTime = Date.now();
+    state.timer.startRemaining = state.timer.remaining;
+    const btn = document.getElementById('timer-btn');
+    if (btn) btn.textContent = 'PAUSE';
+    if (state.audio.current !== 'none' && state.audio.nodes.length === 0) {
+      setSoundtrack(state.audio.current);
+    }
+    state.timer.interval = setInterval(() => {
+      const elapsed = (Date.now() - state.timer.startTime) / 1000;
+      state.timer.remaining = Math.max(0, state.timer.startRemaining - Math.floor(elapsed));
+      updateTimerDisplay();
+      if (state.timer.remaining <= 0) {
+        clearInterval(state.timer.interval);
+        state.timer.running = false;
+        state.timer.completed = true;
+        onTimerComplete();
+      }
+    }, 250);
+  }
+
+  function pauseTimer() {
+    state.timer.running = false;
+    clearInterval(state.timer.interval);
+    const btn = document.getElementById('timer-btn');
+    if (btn) btn.textContent = 'RESUME';
+  }
+
+  function resetTimer() {
+    if (state.timer.interval) clearInterval(state.timer.interval);
+    state.timer.running = false;
+    state.timer.completed = false;
+    const step = protocols[state.mode].steps[state.currentStep];
+    state.timer.remaining = step.timer;
+    state.timer.total = step.timer;
+    updateTimerDisplay();
+    const btn = document.getElementById('timer-btn');
+    const container = document.getElementById('timer-container');
+    const labelEl = document.querySelector('.timer-label');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = step.focusMode ? 'BEGIN FOCUS' : 'START';
+    }
+    if (container) container.classList.remove('complete');
+    if (labelEl) labelEl.textContent = step.phase;
+  }
+
+  function updateTimerDisplay() {
+    const timeEl = document.getElementById('timer-time');
+    const progressEl = document.getElementById('timer-progress');
+    if (!timeEl || !progressEl) return;
+    timeEl.textContent = formatTime(state.timer.remaining);
+    const circumference = 2 * Math.PI * 92;
+    const progress = state.timer.total > 0 ? state.timer.remaining / state.timer.total : 0;
+    progressEl.style.strokeDashoffset = circumference * (1 - progress);
+  }
+
+  function onTimerComplete() {
+    playBeep();
+    stopAudio();
+    const btn = document.getElementById('timer-btn');
+    const container = document.getElementById('timer-container');
+    const labelEl = document.querySelector('.timer-label');
+    if (btn) { btn.textContent = 'COMPLETE'; btn.disabled = true; }
+    if (container) container.classList.add('complete');
+    if (labelEl) labelEl.textContent = 'COMPLETE';
+  }
+
+  function toggleMaximize() {
+    state.timerMaximized = !state.timerMaximized;
+    render();
+  }
+
+  function renderMaximizedTimer() {
+    const protocol = protocols[state.mode];
+    const step = protocol.steps[state.currentStep];
+    const displayTime = state.timer.completed ? 0 : (state.timer.remaining > 0 ? state.timer.remaining : step.timer);
+
+    const soundHTML = soundtracks.map(s => `
+      <button class="soundtrack-btn ${s.id === state.audio.current ? 'active' : ''}"
+              data-sound="${s.id}"
+              onclick="setSoundtrack('${s.id}')">${s.label}</button>
+    `).join('');
+
+    app.innerHTML = `
+      <div class="timer-maximized">
+        <div class="bg-grid"></div>
+        <div class="bg-glow"></div>
+        <div class="max-header">
+          <div class="max-header-left">
+            <span class="pulse-dot"></span>
+            ${protocol.name} · ${step.time}
+          </div>
+          <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div class="max-phase">${step.phase}</div>
+            <button class="icon-btn active" onclick="toggleMaximize()" title="Minimize" aria-label="Minimize timer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+                <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+                <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+                <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="max-body">
+          <div class="max-timer-ring">
+            <svg viewBox="0 0 200 200">
+              <circle class="timer-ring-bg" cx="100" cy="100" r="92"></circle>
+              <circle class="timer-ring-progress" cx="100" cy="100" r="92"
+                stroke-dasharray="${2 * Math.PI * 92}"
+                stroke-dashoffset="0"
+                id="timer-progress"></circle>
+            </svg>
+            <div class="max-timer-display">
+              <div class="max-timer-time" id="timer-time">${formatTime(displayTime)}</div>
+              <div class="max-timer-label">${state.timer.completed ? 'COMPLETE' : 'TIME REMAINING'}</div>
+              <div class="max-timer-phase">${step.phase}</div>
+            </div>
+          </div>
+          <div class="max-controls">
+            <button class="btn" onclick="resetTimer()">RESET</button>
+            <button class="btn btn-primary" id="timer-btn" onclick="toggleTimer()" ${state.timer.completed ? 'disabled' : ''}>
+              ${state.timer.completed ? 'COMPLETE' : (step.focusMode ? 'BEGIN FOCUS' : (state.timer.running ? 'PAUSE' : 'START'))}
+            </button>
+          </div>
+        </div>
+        <div class="max-soundtrack">
+          <div class="max-soundtrack-label">SOUNDTRACK</div>
+          <div class="max-soundtrack-options">${soundHTML}</div>
+        </div>
+      </div>
+    `;
+
+    if (step.timer !== null) updateTimerDisplay();
+
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const maxBody = document.querySelector('.max-body');
+      if (maxBody) {
+        const handler = (e) => {
+          const x = (e.clientX / window.innerWidth - 0.5) * 12;
+          const y = (e.clientY / window.innerHeight - 0.5) * 12;
+          maxBody.style.transform = `translate(${x}px, ${y}px)`;
+        };
+        document.addEventListener('mousemove', handler);
+        window._maxHandler = handler;
+      }
+    }
+  }
+
+  function nextStep() {
+    const protocol = protocols[state.mode];
+    state.completedSteps.add(state.currentStep);
+    resetTimerState();
+    stopAudio();
+    state.audio.current = 'none';
+    if (state.currentStep === protocol.steps.length - 1) {
+      state.screen = 'complete';
+      render();
+    } else {
+      state.currentStep++;
+      render();
+    }
+  }
+
+  function prevStep() {
+    if (state.currentStep > 0) {
+      resetTimerState();
+      stopAudio();
+      state.audio.current = 'none';
+      state.currentStep--;
+      render();
+    }
+  }
+
+  function switchMode(mode) {
+    if (mode === state.mode) return;
+    state.mode = mode;
+    state.currentStep = 0;
+    state.completedSteps.clear();
+    resetTimerState();
+    stopAudio();
+    state.audio.current = 'none';
+    state.timerMaximized = false;
+    render();
+  }
+
+  function exitProtocol() {
+    resetTimerState();
+    stopAudio();
+    state.audio.current = 'none';
+    state.screen = 'landing';
+    state.currentStep = 0;
+    state.completedSteps.clear();
+    state.focusMode = false;
+    state.timerMaximized = false;
+    render();
+  }
+
+  function renderComplete() {
+    const protocol = protocols[state.mode];
+    app.innerHTML = `
+      <header class="header">
+        <div class="header-left">
+          <div class="header-logo"><span class="pulse-dot"></span>PROTOCOL</div>
+        </div>
+        <div class="header-right">
+          <button class="btn" onclick="exitProtocol()">EXIT</button>
+        </div>
+      </header>
+      <main class="completion">
+        <div class="completion-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="completion-eyebrow">${protocol.name} · COMPLETE</div>
+        <h1 class="completion-title">Protocol Executed</h1>
+        <p class="completion-text">
+          All ${protocol.steps.length} steps of the ${protocol.name} protocol have been completed. Neural state has been primed, deployed, and recovered. Return to baseline is now permitted.
+        </p>
+        <div class="completion-actions">
+          <button class="btn" onclick="exitProtocol()">RETURN TO START</button>
+          <button class="btn btn-primary" onclick="selectMode('${state.mode}')">RUN AGAIN</button>
+        </div>
+      </main>
+    `;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (state.focusMode) {
+      if (e.key === 'Escape') exitFocus();
+      return;
+    }
+    if (state.timerMaximized) {
+      if (e.key === 'Escape') { e.preventDefault(); toggleMaximize(); return; }
+      if (e.key === ' ') {
+        e.preventDefault();
+        const step = protocols[state.mode].steps[state.currentStep];
+        if (step.timer !== null && !state.timer.completed) toggleTimer();
+      }
+      return;
+    }
+    if (state.screen !== 'protocol') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextStep(); }
+    else if (e.key === 'ArrowLeft' && state.currentStep > 0) { e.preventDefault(); prevStep(); }
+    else if (e.key === ' ') {
+      const step = protocols[state.mode].steps[state.currentStep];
+      if (step.timer !== null && !state.timer.completed) {
+        e.preventDefault();
+        toggleTimer();
+      }
+    } else if (e.key === 'm' || e.key === 'M') {
+      const step = protocols[state.mode].steps[state.currentStep];
+      if (step.timer !== null) { e.preventDefault(); toggleMaximize(); }
+    } else if (e.key === 'Escape') exitProtocol();
+  });
+
+  window.addEventListener('beforeunload', () => {
+    stopAudio();
+    if (state.audio.ctx) state.audio.ctx.close();
+  });
+
+  // Initial render
+  render();
+</script>
+</body>
+</html>
